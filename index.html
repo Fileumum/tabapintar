@@ -27,6 +27,7 @@
       background: var(--bg-dark);
       background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
       height: 100vh;
+      width: 100vw;
       overflow: hidden;
       display: flex;
       justify-content: center;
@@ -41,6 +42,7 @@
       width: 100%;
       height: 100%;
       z-index: 0;
+      pointer-events: none; /* Supaya tidak menghalangi klik */
     }
 
     .star {
@@ -64,8 +66,9 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      z-index: 100;
+      z-index: 999; /* Sangat tinggi saat loading */
       transition: opacity 0.8s ease, visibility 0.8s;
+      background: inherit;
     }
 
     /* Ilustrasi Karakter/Ikon Utama */
@@ -91,7 +94,7 @@
       height: 200px;
       border: 2px solid rgba(0, 242, 254, 0.2);
       border-radius: 50%;
-      animation: pulse Ring 4s linear infinite;
+      animation: pulseRing 4s linear infinite;
     }
 
     @keyframes heroFloat {
@@ -160,7 +163,9 @@
       width: 100%;
       height: 100vh;
       opacity: 0;
+      z-index: 10; /* Berada di atas dekorasi background */
       transition: opacity 1s ease;
+      position: relative;
     }
 
     iframe {
@@ -168,6 +173,7 @@
       height: 100%;
       border: none;
       background: white;
+      display: block;
     }
 
     /* Hiasan Planet */
@@ -176,6 +182,7 @@
       border-radius: 50%;
       filter: blur(1px);
       z-index: 1;
+      pointer-events: none; /* Supaya tidak menghalangi klik */
     }
     .p1 { width: 60px; height: 60px; background: #ff4e50; top: 15%; left: 10%; box-shadow: inset -10px -10px 20px rgba(0,0,0,0.5); }
     .p2 { width: 100px; height: 100px; background: #4facfe; bottom: 15%; right: 10%; box-shadow: inset -15px -15px 30px rgba(0,0,0,0.5); }
@@ -211,7 +218,7 @@
 
   <!-- Konten Utama Game -->
   <div id="app-container">
-    <iframe id="game-iframe" src="https://script.google.com/macros/s/AKfycbxyBMJZvUx6dabEa9iYx3TLJNOMipACZ3ITLW-d0SdvN5Vl5k9atKiQWvKuimTxNDaB/exec"></iframe>
+    <iframe id="game-iframe" src="https://script.google.com/macros/s/AKfycbxyBMJZvUx6dabEa9iYx3TLJNOMipACZ3ITLW-d0SdvN5Vl5k9atKiQWvKuimTxNDaB/exec" allow="autoplay; fullscreen; encrypted-media"></iframe>
   </div>
 
   <script>
@@ -240,7 +247,6 @@
       const appContainer = document.getElementById("app-container");
 
       const interval = setInterval(() => {
-        // Increment progress secara acak agar terasa natural
         progress += Math.random() * 8;
 
         if (progress >= 100) {
@@ -252,22 +258,27 @@
         progressBar.style.width = progress + "%";
         rocket.style.left = progress + "%";
         
-        // Sedikit efek getaran pada roket saat meluncur cepat
         rocket.style.transform = `translateX(-50%) translateY(${Math.random() * 4}px)`;
 
       }, 150);
 
       function finishLoading() {
         setTimeout(() => {
+          // 1. Mulai memudarkan layar loading
           loadingScreen.style.opacity = "0";
+          // 2. Segera matikan interaksi pada layar loading agar klik tembus ke bawah
+          loadingScreen.style.pointerEvents = "none";
           
           setTimeout(() => {
+            // 3. Hilangkan sepenuhnya dari layout
             loadingScreen.style.display = "none";
             appContainer.style.display = "block";
             
             // Efek Fade In Game
             setTimeout(() => {
               appContainer.style.opacity = "1";
+              // Pastikan body mengizinkan interaksi
+              document.body.style.overflow = "auto";
             }, 50);
           }, 800);
         }, 600);
